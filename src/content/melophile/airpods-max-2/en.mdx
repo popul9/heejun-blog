@@ -2,12 +2,11 @@
 title: 'Now There''s Headroom - AirPods Max 2'
 description: 'An AirPods Max upgrade'
 pubDate: 'NOV 28 2026'
-heroImage: './usb-c-wired.webp'
+heroImage: './hero.webp'
 ---
 
 import AppleMusicButton from '../../../components/AppleMusicButton.astro';
-
-![AirPods Max 2 held in one hand inside a car](./airpods-max-2.webp)
+import IconList from '../../../components/IconList.astro';
 
 ## Why?
 
@@ -38,13 +37,15 @@ As for the sound overall... what can I say, it's so good. I honestly wonder if a
 
 I've heard people react with, "Does it make sense to pay $750 for headphones from Apple, which isn't even an audio company?" Hmm...
 
-- Logic Pro (music production)
-- Apple Digital Masters (mastering oversight)
-- iTunes (distribution)
-- Apple Music (streaming)
-- ALAC (their own lossless codec)
-- iPod
-- Beats
+<IconList items={[
+  { icon: 'logicPro', label: "Logic Pro (music production)" },
+  { icon: 'check', label: "Apple Digital Masters (mastering oversight)" },
+  { icon: 'itunes', label: "iTunes (distribution)" },
+  { icon: 'appleMusic', label: "Apple Music (streaming)" },
+  { icon: 'alac', label: "ALAC (their own lossless codec)" },
+  { icon: 'ipod', label: "iPod" },
+  { icon: 'beats', label: "Beats" },
+]} />
 
 There has never been a time when this company wasn't serious about sound.
 

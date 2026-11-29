@@ -2,12 +2,11 @@
 title: 'มี Headroom แล้ว - AirPods Max 2'
 description: 'อัปเกรด AirPods Max'
 pubDate: 'NOV 28 2026'
-heroImage: './usb-c-wired.webp'
+heroImage: './hero.webp'
 ---
 
 import AppleMusicButton from '../../../components/AppleMusicButton.astro';
-
-![AirPods Max 2 ที่ถือไว้ในรถ](./airpods-max-2.webp)
+import IconList from '../../../components/IconList.astro';
 
 ## ทำไมถึงเปลี่ยน?
 
@@ -38,13 +37,15 @@ import AppleMusicButton from '../../../components/AppleMusicButton.astro';
 
 ฉันเคยได้ยินคนถามว่า จ่าย 750 ดอลลาร์ให้หูฟังของ Apple ที่ไม่ใช่บริษัทเครื่องเสียงโดยเฉพาะ มันสมเหตุสมผลเหรอ อืม..
 
-- Logic Pro (ทำเพลง)
-- Apple Digital Masters (การดูแลมาสเตอริง)
-- iTunes (จัดจำหน่าย)
-- Apple Music (สตรีมมิง)
-- ALAC (โคเดก lossless ของตัวเอง)
-- iPod
-- Beats
+<IconList items={[
+  { icon: 'logicPro', label: "Logic Pro (ทำเพลง)" },
+  { icon: 'check', label: "Apple Digital Masters (การดูแลมาสเตอริง)" },
+  { icon: 'itunes', label: "iTunes (จัดจำหน่าย)" },
+  { icon: 'appleMusic', label: "Apple Music (สตรีมมิง)" },
+  { icon: 'alac', label: "ALAC (โคเดก lossless ของตัวเอง)" },
+  { icon: 'ipod', label: "iPod" },
+  { icon: 'beats', label: "Beats" },
+]} />
 
 บริษัทนี้ไม่เคยไม่จริงจังกับเรื่องเสียง
 

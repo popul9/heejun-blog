@@ -2,12 +2,11 @@
 title: '헤드룸이 생겼다 - 에어팟 맥스 2'
 description: '에어팟 맥스 업그레이드'
 pubDate: 'NOV 28 2026'
-heroImage: './usb-c-wired.webp'
+heroImage: './hero.webp'
 ---
 
 import AppleMusicButton from '../../../components/AppleMusicButton.astro';
-
-![차 안에서 손에 든 에어팟 맥스 2](./airpods-max-2.webp)
+import IconList from '../../../components/IconList.astro';
 
 ## 왜?
 
@@ -38,13 +37,15 @@ import AppleMusicButton from '../../../components/AppleMusicButton.astro';
 
 음향 전문 회사도 아닌 애플 헤드폰에 750불을 지불하는게 말이되느냐는 반응을 들었는데 음..
 
-- 로직 프로 (음악 제작)
-- Apple Digital Masters (마스터링 관리)
-- 아이튠즈 (유통)
-- 애플 뮤직 (스트리밍)
-- ALAC (자체 무손실 코덱)
-- 아이팟
-- Beats
+<IconList items={[
+  { icon: 'logicPro', label: "로직 프로 (음악 제작)" },
+  { icon: 'check', label: "Apple Digital Masters (마스터링 관리)" },
+  { icon: 'itunes', label: "아이튠즈 (유통)" },
+  { icon: 'appleMusic', label: "애플 뮤직 (스트리밍)" },
+  { icon: 'alac', label: "ALAC (자체 무손실 코덱)" },
+  { icon: 'ipod', label: "아이팟" },
+  { icon: 'beats', label: "Beats" },
+]} />
 
 이 회사는 음향에 진심이 아니었던 적이 없다.
 

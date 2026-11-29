@@ -2,12 +2,11 @@
 title: 'Đã có Headroom - AirPods Max 2'
 description: 'Nâng cấp AirPods Max'
 pubDate: 'NOV 28 2026'
-heroImage: './usb-c-wired.webp'
+heroImage: './hero.webp'
 ---
 
 import AppleMusicButton from '../../../components/AppleMusicButton.astro';
-
-![AirPods Max 2 cầm trên tay trong xe](./airpods-max-2.webp)
+import IconList from '../../../components/IconList.astro';
 
 ## Vì sao đổi?
 
@@ -38,13 +37,15 @@ Còn âm thanh nói chung thì... hay quá. Hay đến mức tự hỏi liệu c
 
 Tôi từng nghe người ta phản ứng: bỏ 750 đô cho tai nghe của Apple, một hãng đâu chuyên về âm thanh, có hợp lý không? Ừm...
 
-- Logic Pro (sản xuất âm nhạc)
-- Apple Digital Masters (quản lý mastering)
-- iTunes (phân phối)
-- Apple Music (phát trực tuyến)
-- ALAC (codec lossless riêng)
-- iPod
-- Beats
+<IconList items={[
+  { icon: 'logicPro', label: "Logic Pro (sản xuất âm nhạc)" },
+  { icon: 'check', label: "Apple Digital Masters (quản lý mastering)" },
+  { icon: 'itunes', label: "iTunes (phân phối)" },
+  { icon: 'appleMusic', label: "Apple Music (phát trực tuyến)" },
+  { icon: 'alac', label: "ALAC (codec lossless riêng)" },
+  { icon: 'ipod', label: "iPod" },
+  { icon: 'beats', label: "Beats" },
+]} />
 
 Hãng này chưa bao giờ không nghiêm túc với âm thanh.
 

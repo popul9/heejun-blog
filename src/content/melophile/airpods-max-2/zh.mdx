@@ -2,12 +2,11 @@
 title: '有了 Headroom - AirPods Max 2'
 description: 'AirPods Max 升级记'
 pubDate: 'NOV 28 2026'
-heroImage: './usb-c-wired.webp'
+heroImage: './hero.webp'
 ---
 
 import AppleMusicButton from '../../../components/AppleMusicButton.astro';
-
-![车里手上拿着的 AirPods Max 2](./airpods-max-2.webp)
+import IconList from '../../../components/IconList.astro';
 
 ## 为什么换？
 
@@ -38,13 +37,15 @@ import AppleMusicButton from '../../../components/AppleMusicButton.astro';
 
 我听到过这样的反应：苹果又不是专业音频公司，花 750 刀买它的耳机说得过去吗？嗯……
 
-- Logic Pro（音乐制作）
-- Apple Digital Masters（母带管理）
-- iTunes（发行）
-- Apple Music（流媒体）
-- ALAC（自研无损编码）
-- iPod
-- Beats
+<IconList items={[
+  { icon: 'logicPro', label: "Logic Pro（音乐制作）" },
+  { icon: 'check', label: "Apple Digital Masters（母带管理）" },
+  { icon: 'itunes', label: "iTunes（发行）" },
+  { icon: 'appleMusic', label: "Apple Music（流媒体）" },
+  { icon: 'alac', label: "ALAC（自研无损编码）" },
+  { icon: 'ipod', label: "iPod" },
+  { icon: 'beats', label: "Beats" },
+]} />
 
 这家公司对声音从来就没有不认真过。
 

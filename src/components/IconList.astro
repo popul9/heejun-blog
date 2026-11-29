@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import alac from '../assets/apple-logos/alac.svg';
+import appleMusic from '../assets/apple-logos/apple-music.png';
+import beats from '../assets/apple-logos/beats.svg';
+import ipod from '../assets/apple-logos/ipod.svg';
+import itunes from '../assets/apple-logos/itunes.svg';
+import logicPro from '../assets/apple-logos/logic-pro.png';
+
+// 로고는 위키미디어 커먼즈에서 받은 파일 (상표권은 Apple)
+const icons = { logicPro, itunes, appleMusic, alac, ipod, beats };
+
+interface Props {
+    // 'check'는 로고가 없는 항목용
+    items: { icon: keyof typeof icons | 'check'; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="icon-list">
+    {items.map(({ icon, label }) => (
+        <li>
+            <span class:list={['icon', icon]}>
+                {icon === 'check' ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8 12 3 3 5-6" />
+                    </svg>
+                ) : (
+                    <Image src={icons[icon]} width={icons[icon].width > 96 ? 96 : icons[icon].width} alt="" />
+                )}
+            </span>
+            <span>{label}</span>
+        </li>
+    ))}
+</ul>
+
+<style>
+    .icon-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .icon-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .icon {
+        display: flex;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 32px;
+    }
+
+    .icon img,
+    .icon svg {
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        object-fit: contain;
+    }
+
+    /* 가로로 긴 글자 로고 */
+    .alac img,
+    .ipod img {
+        width: 32px;
+    }
+
+    :global([data-theme='dark']) .alac img,
+    :global([data-theme='dark']) .ipod img {
+        filter: invert(1);
+    }
+</style>
