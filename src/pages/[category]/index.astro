@@ -12,27 +12,41 @@ import {
 } from "../../i18n/utils";
 
 export async function getStaticPaths() {
-    return Promise.all(
-        CATEGORIES.map(async (category) => {
-            const entries = filterPostsByLocale(
-                await getCollection(category),
-                DEFAULT_LOCALE
-            ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    const lang = DEFAULT_LOCALE;
+    const byCategory = await Promise.all(
+        CATEGORIES.map(async (category) => ({
+            category,
+            entries: filterPostsByLocale(await getCollection(category), lang),
+        }))
+    );
 
-            return {
-                params: { category },
-                props: {
-                    posts: getTopLevelPosts(entries, DEFAULT_LOCALE).map((entry) => ({
-                        href: `/${category}/${getPostSlug(entry.id, DEFAULT_LOCALE)}/`,
+    return byCategory.map(({ category, entries }) => {
+        // Own posts, plus posts from other sections that list this one in `alsoIn`.
+        // Borrowed posts keep linking to their original section URL.
+        const own = getTopLevelPosts(entries, lang).map((entry) => ({ entry, home: category }));
+        const borrowed = byCategory
+            .filter((other) => other.category !== category)
+            .flatMap((other) =>
+                other.entries
+                    .filter((entry) => "alsoIn" in entry.data && entry.data.alsoIn?.includes(category))
+                    .map((entry) => ({ entry, home: other.category }))
+            );
+
+        return {
+            params: { category },
+            props: {
+                posts: [...own, ...borrowed]
+                    .sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf())
+                    .map(({ entry, home }) => ({
+                        href: `/${home}/${getPostSlug(entry.id, lang)}/`,
                         title: entry.data.title,
                         pubDate: entry.data.pubDate,
                         heroImage: entry.data.heroImage,
                         inProgress: entry.data.inProgress,
                     })),
-                },
-            };
-        })
-    );
+            },
+        };
+    });
 }
 
 const { category } = Astro.params;

@@ -13,6 +13,8 @@ const roamer = defineCollection({
 			inProgress: z.boolean().default(false),
 			// Ordered post slugs for a travel collection; keep individual URLs unchanged.
 			children: z.array(z.string()).optional(),
+			// Extra section listings this post also appears in; its URL stays under roamer.
+			alsoIn: z.array(z.string()).optional(),
 		}),
 });
 

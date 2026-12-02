@@ -13,31 +13,45 @@ import {
 } from "../../../i18n/utils";
 
 export async function getStaticPaths() {
-    const paths = await Promise.all(
-        SECONDARY_LOCALES.flatMap((lang) =>
-            CATEGORIES.map(async (category) => {
-                const entries = filterPostsByLocale(
-                    await getCollection(category),
-                    lang
-                ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    const collections = await Promise.all(
+        CATEGORIES.map(async (category) => ({ category, all: await getCollection(category) }))
+    );
 
-                return {
-                    params: { lang, category },
-                    props: {
-                        lang,
-                        posts: getTopLevelPosts(entries, lang).map((entry) => ({
-                            href: `/${lang}/${category}/${getPostSlug(entry.id, lang)}/`,
+    return SECONDARY_LOCALES.flatMap((lang) => {
+        const byCategory = collections.map(({ category, all }) => ({
+            category,
+            entries: filterPostsByLocale(all, lang),
+        }));
+
+        return byCategory.map(({ category, entries }) => {
+            // Own posts, plus posts from other sections that list this one in `alsoIn`.
+            // Borrowed posts keep linking to their original section URL.
+            const own = getTopLevelPosts(entries, lang).map((entry) => ({ entry, home: category }));
+            const borrowed = byCategory
+                .filter((other) => other.category !== category)
+                .flatMap((other) =>
+                    other.entries
+                        .filter((entry) => "alsoIn" in entry.data && entry.data.alsoIn?.includes(category))
+                        .map((entry) => ({ entry, home: other.category }))
+                );
+
+            return {
+                params: { lang, category },
+                props: {
+                    lang,
+                    posts: [...own, ...borrowed]
+                        .sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf())
+                        .map(({ entry, home }) => ({
+                            href: `/${lang}/${home}/${getPostSlug(entry.id, lang)}/`,
                             title: entry.data.title,
                             pubDate: entry.data.pubDate,
                             heroImage: entry.data.heroImage,
                             inProgress: entry.data.inProgress,
                         })),
-                    },
-                };
-            })
-        )
-    );
-    return paths;
+                },
+            };
+        });
+    });
 }
 
 const { category } = Astro.params;
