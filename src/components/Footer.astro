@@ -12,22 +12,22 @@ const today = new Date();
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const localizedAbout = getLocalizedPathname("/about", lang);
-const localizedRss = getLocalizedPathname("/rss.xml", lang);
+const rssUrl = new URL(getLocalizedPathname("/rss.xml", lang), Astro.site).href;
 ---
 
 <FloatingLanguagePicker />
 <SnowGlobe />
 <footer>
 	<FestivalGreeting />
-	<a href={localizedRss} class="rss-link">
-		<svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"
+	<button type="button" class="rss-copy" data-url={rssUrl} data-copied={t("footer.rss.copied")}>
+		<svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12"
 			><path
 				fill="currentColor"
 				d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm1.5 2.5c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1 0-2m0 4a6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1 0-2m.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"
 			></path>
 		</svg>
-		{t("footer.rss")}
-	</a>
+		<span aria-live="polite">{t("footer.rss.copy")}</span>
+	</button>
 	&copy; {today.getFullYear()} Heejun Moon. All rights reserved. ·{" "}
 	<a href={localizedAbout} class="about-link">{t("nav.about")}</a>
 	<div class="social-links">
@@ -59,6 +59,18 @@ const localizedRss = getLocalizedPathname("/rss.xml", lang);
 		</a>
 	</div>
 </footer>
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const button = document.querySelector<HTMLButtonElement>(".rss-copy")!;
+		const label = button.querySelector("span")!;
+		const copyText = label.textContent;
+		button.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(button.dataset.url!);
+			label.textContent = button.dataset.copied!;
+			setTimeout(() => (label.textContent = copyText), 2000);
+		});
+	});
+</script>
 <style>
 	footer {
 		padding: 2em 1em 6em 1em;
@@ -66,19 +78,20 @@ const localizedRss = getLocalizedPathname("/rss.xml", lang);
 		color: rgb(var(--gray));
 		text-align: center;
 	}
-	.rss-link {
+	.rss-copy {
 		display: flex;
 		align-items: center;
-		gap: 0.5em;
-		width: fit-content;
-		margin: 0 auto 1.5em;
-		padding: 0.5em 1.1em;
-		border: 1px solid currentColor;
-		border-radius: 8px;
-		color: rgb(var(--gray));
-		text-decoration: none;
+		gap: 0.4rem;
+		margin: 0 auto 1rem;
+		padding: 0.4rem;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 0.8rem;
+		cursor: pointer;
 	}
-	.rss-link:hover {
+	.rss-copy:hover {
 		color: var(--accent);
 	}
 	.social-links {

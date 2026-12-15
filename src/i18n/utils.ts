@@ -72,7 +72,8 @@ export function useTranslations(lang: Locale) {
             'nav.melophile': { ko: '음덕', en: 'Melophile', zh: '乐痴', th: 'คนบ้าเพลง', vi: 'Kẻ mê nhạc' },
             'nav.foodie': { ko: '맛집러', en: 'Foodie', zh: '觅食者', th: 'นักหาของอร่อย', vi: 'Kẻ săn quán ngon' },
             'nav.about': { ko: '소개', en: 'About', zh: '关于', th: 'เกี่ยวกับ', vi: 'Giới thiệu' },
-            'footer.rss': { ko: 'RSS 구독', en: 'Subscribe via RSS', zh: 'RSS 订阅', th: 'ติดตามผ่าน RSS', vi: 'Đăng ký RSS' },
+            'footer.rss.copy': { ko: 'RSS 주소 복사', en: 'Copy RSS link', zh: '复制 RSS 链接', th: 'คัดลอกลิงก์ RSS', vi: 'Sao chép liên kết RSS' },
+            'footer.rss.copied': { ko: '복사됨', en: 'Copied', zh: '已复制', th: 'คัดลอกแล้ว', vi: 'Đã sao chép' },
 
             'post.inProgress.label': {
                 ko: '작성 중', en: 'In progress', zh: '撰写中', th: 'กำลังเขียน', vi: 'Đang viết',
