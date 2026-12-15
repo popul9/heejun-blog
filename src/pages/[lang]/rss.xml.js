@@ -12,7 +12,7 @@ export async function GET(context) {
 	return rss({
 		title: t('site.title'),
 		description: t('site.subtitle'),
-		site: context.site,
+		site: new URL(`/${lang}/`, context.site),
 		items: await getFeedItems(lang, `/${lang}`),
 	});
 }

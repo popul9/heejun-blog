@@ -67,7 +67,7 @@ const defaultAlternate = alternates.find((alt) => alt.locale === DEFAULT_LOCALE)
 	rel="alternate"
 	type="application/rss+xml"
 	title={SITE_TITLE}
-	href={new URL('rss.xml', Astro.site)}
+	href={new URL(getLocalizedPathname('/rss.xml', lang), Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 
