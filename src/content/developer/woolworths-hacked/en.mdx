@@ -1,0 +1,76 @@
+---
+title: "Woolworths Hacked: The World Is Bits"
+description: "I went to Woolworths to buy some pork and the shelves were empty. The Woolworths hack through the eyes of a logistics software developer, and security in the age of AI."
+pubDate: "Dec 15 2026"
+heroImage: "./empty-produce-table.avif"
+---
+
+import AppleGravity from '../../../components/AppleGravity.astro';
+
+## So it wasn't an overreaction?
+
+Dropped by Woolworths on my way home from work to buy some pork.
+
+It was the Hilton, SA store, which normally gets pretty hectic around knock-off time. But what do you know, the shelves were empty.
+
+![Nearly empty meat shelves at Woolworths](./empty-meat-shelves.avif)
+
+![Vegetable shelves with big gaps](./empty-vegetable-shelves.avif)
+
+![A deli counter with plenty of empty space and a customer notice on the glass](./deli-counter.avif)
+
+## Software moves the world
+
+I used to work at Coles while I was studying. The shop floor is pretty big, but the stock area out the back is seriously cramped. Move one pallet and the whole corridor is blocked.
+
+My guess is they keep stock super thin so everything stays as fresh as possible (and to squeeze out the best margin they can). But with nothing piled up out the back, it seems like a few days of delayed orders is all it takes to clear the shelves. (I trust supermarkets are all much the same.)
+
+As a developer, I sometimes wonder what my contribution actually means to the world. Those are the times I think, isn't all of this just stuff moving around inside a rectangle on a computer? But I make logistics software, and looking at those empty shelves.. ok, I guess it does matter.
+
+## Why shut it all down?
+
+![The Woolworths homepage saying its website and app are temporarily unavailable](./website-unavailable.avif)
+
+Woolies noticed something unusual on December 3. For about five days after that, they kept their systems running (mostly) as normal. Then on the 8th, signs of unauthorised activity turned up in other systems too, and they took down major systems, including online shopping. On the 9th, word came out that [distribution centres were running manually](https://www.abc.net.au/news/2026-12-09/woolworths-hack-distribution-centres-manual-system-stock-shelves/107478474).
+
+Normally you plug the leak fast, then keep the systems running while you check for other holes. So going this far, in the middle of the Christmas rush, surprised me.
+
+Makes me wonder if they found a structural problem in the data processing flow itself. (Just a guess.) Maybe they're rebuilding the system, or bolting on one that was never there. Maybe it had next to no auth checks, or maybe the hackers took it over in some really ingenious way. Normally you'd block the way in and rotate the keys, so apparently that wasn't enough.. hmm. I can't help imagining how they did it.
+
+## No rules in the cyber world
+
+Logically, there's no such thing as a system that's completely safe from hacking. On top of that, the internet was never built with security in mind, and the security pieces are scattered all over the place. I'm a developer and it makes even my head hurt.
+
+So realistically, you just had to make a system as hard to hack as the prize was worth. It's even simpler from the hacker's side. When the apple is too high up, it's not that they can't pick it. They just don't bother.
+
+The defences we had were tested by time itself, since long before AI. Then AI started finding the vulnerabilities, and attacking became free. Nobody brought a ladder. Suddenly we're just in zero gravity.
+
+<AppleGravity
+  label='Before AI, apples hang high above the ground. After AI, the ground is gone and apples float everywhere.'
+  before='Before AI'
+  after='After AI'
+/>
+
+Looking at the cyberattacks going off one after another lately, you could even say fewer companies are getting hacked than you'd expect. It's a cyber world that favours the attacker patiently watching for a gap over the one defending. (Maybe the news focusing on who "got hacked" rather than who "did it" also shows how lawless this place is.)
+
+## A new phase
+
+If the attackers use AI, the defenders have to use AI too. Apparently Bill Gates said [something similar](https://www.gatesnotes.com/an-open-letter-to-congress) recently too.
+
+Let people customise AI as much as they like, he says, but only run powerful models on platforms that keep the safeguards and monitoring in place.
+
+But is that even possible? Once a model is downloaded, that's it. To really stop it, you'd end up having to put something like DRM into the hardware itself, like a games console. But even with consoles, I hear [PS5 emulation on PC](https://arstechnica.com/gaming/2026/10/ps5-emulation-is-suddenly-making-big-strides-on-pc) is slowly starting to work..
+
+For now, there's apparently [a bill in the US Congress that would check people's identity when they download certain AI models](https://www.tomshardware.com/tech-industry/artificial-intelligence/bipartisan-safe-and-trace-bills-target-ai-with-strict-developer-liability-proposals-would-let-the-us-block-open-weight-downloads-and-force-bank-style-id-checks-on-huggingface). If the point is to make attacks (just a tiny bit) more expensive, it might actually work.. Kind of like pirated software. It's not that people can't download it, they don't because of the risk, the dodgy quality and so on.
+
+Anyway, nobody is going to feel reassured by "AI says our system is safe." You still need a man in the middle (not the attack kind) who can explain it to upper management in a way that makes sense. And now that AI is a must for defence, I reckon new roles will open up in development too.
+
+Either way, I think we'll be seeing less news about companies carelessly laying off developers for a while.
+
+## The world is bits
+
+I've heard there's a view in quantum physics that particles, matter itself, are ultimately bits too (apparently matter only shows its properties when it exchanges information). The software bits I work on are actually moving the world, and the particles being moved are bits as well in the end. It kind of comes full circle, and I find that fun.
+
+I did get the pork. It came with the information that it had two days left, and my conscious self consumed the information and the matter at the same time.
+
+![Woolworths pork scotch fillet steak labelled Best Before 17.12.26](./pork-best-before.avif)

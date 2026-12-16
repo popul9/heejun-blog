@@ -1,0 +1,76 @@
+---
+title: "Woolworths bị hack: Thế giới là bit"
+description: "Ghé Woolworths mua thịt heo mà kệ hàng trống trơn. Vụ hack Woolworths dưới góc nhìn của một lập trình viên phần mềm logistics, và chuyện bảo mật trong thời đại AI."
+pubDate: "Dec 15 2026"
+heroImage: "./empty-produce-table.avif"
+---
+
+import AppleGravity from '../../../components/AppleGravity.astro';
+
+## Hóa ra không phải làm quá à?
+
+Trên đường đi làm về, mình ghé Woolworths (chuỗi siêu thị lớn của Úc) mua thịt heo.
+
+Đó là chi nhánh Hilton, SA, bình thường giờ tan tầm khá đông. Vậy mà ai ngờ, kệ hàng trống trơn.
+
+![Kệ thịt gần như trống không ở Woolworths](./empty-meat-shelves.avif)
+
+![Kệ rau củ trống lỗ chỗ](./empty-vegetable-shelves.avif)
+
+![Quầy deli còn nhiều chỗ trống và tờ thông báo cho khách dán trên mặt kính](./deli-counter.avif)
+
+## Phần mềm làm thế giới chuyển động
+
+Hồi còn đi học mình từng làm ở Coles (một chuỗi siêu thị lớn khác). Khu bán hàng thì khá rộng, nhưng chỗ chứa hàng phía sau chật lắm. Di chuyển một cái pallet thôi là kín cả lối đi.
+
+Mình đoán họ giữ tồn kho thật mỏng để hàng tươi nhất có thể (và để đẩy biên lợi nhuận lên cao nhất). Nhưng phía sau không có hàng dự trữ, nên có vẻ đơn hàng chỉ cần trễ vài ngày là kệ hết sạch ngay. (Mình tin siêu thị nào cũng na ná nhau)
+
+Là lập trình viên, thỉnh thoảng mình tự hỏi những gì mình đóng góp có ý nghĩa gì với thế giới. Kiểu như, tất cả mấy thứ này chẳng phải chỉ chạy qua chạy lại trong cái khung chữ nhật trên máy tính thôi sao? Nhưng làm lập trình viên trong ngành logistics, mình chợt thấy phần mềm mình đang làm cũng có ý nghĩa ngoài đời thật đấy chứ.
+
+## Sao lại tắt hết?
+
+![Trang chủ Woolworths thông báo website và ứng dụng tạm thời không dùng được](./website-unavailable.avif)
+
+Woolworths phát hiện dấu hiệu bất thường vào ngày 3 tháng 12. Khoảng 5 ngày sau đó, hệ thống (phần lớn) vẫn chạy bình thường. Rồi đến ngày 8, dấu hiệu hoạt động trái phép xuất hiện ở cả những hệ thống khác, nên họ tắt các hệ thống chính, bao gồm cả mua sắm online. Ngày 9 thì có tin [các trung tâm phân phối đang phải làm thủ công](https://www.abc.net.au/news/2026-12-09/woolworths-hack-distribution-centres-manual-system-stock-shelves/107478474).
+
+Thường thì người ta bịt nhanh lỗ rò, vẫn cho hệ thống chạy rồi kiểm tra xem còn lỗ nào khác không. Vậy mà giữa mùa Giáng sinh bận rộn thế này họ lại làm tới mức đó, mình thấy khá bất ngờ.
+
+Không biết có phải họ tìm ra vấn đề mang tính cấu trúc trong chính luồng xử lý dữ liệu không. (Đoán thôi) Hay là họ đang xây lại hệ thống (hoặc đắp thêm một hệ thống trước giờ chưa từng có). Có khi hệ thống đó gần như không có kiểm tra auth, hoặc là hacker đã chiếm hệ thống bằng một cách cực kỳ cao tay. Thường thì chỉ cần chặn đường rò rồi đổi key là xong, vậy mà có vẻ lần này thế vẫn chưa đủ.. hừm. Không thể không tưởng tượng xem rốt cuộc họ hack kiểu gì.
+
+## Thế giới mạng No rules
+
+Về mặt logic, vốn dĩ không có hệ thống nào an toàn tuyệt đối trước hacker. Đã vậy, internet ngay từ đầu đâu có được xây với bảo mật trong đầu, các lớp bảo mật thì nằm rải rác khắp nơi, đến lập trình viên như mình còn thấy đau đầu.
+
+Nên thực tế thì hack được món hời lớn cỡ nào, chỉ cần làm cho nó khó đúng cỡ đó là được. Đứng từ phía hacker mà nghĩ còn đơn giản hơn. Quả táo ở cao quá thì không phải là không hái được, mà là "không thèm" hái.
+
+Các hệ thống phòng thủ cũ đã được chính thời gian kiểm chứng từ trước khi có AI. Nhưng rồi AI đi tìm lỗ hổng giúp, và tấn công trở thành miễn phí. Không phải có ai mang thang tới, mà tự nhiên tất cả rơi vào trạng thái không trọng lực.
+
+<AppleGravity
+  label='Trước khi có AI, táo treo trên cao. Sau khi có AI, mặt đất biến mất và táo trôi lơ lửng khắp nơi.'
+  before='Trước AI'
+  after='Sau AI'
+/>
+
+Nhìn các vụ tấn công mạng nổ ra liên tiếp dạo này, có khi phải nói là số công ty bị hack hiện giờ còn ít hơn mình nghĩ. Trong thế giới mạng này, kẻ tấn công chăm chú rình sơ hở có lợi thế hơn người phòng thủ. (Việc tin tức hay tập trung vào chuyện ai "bị hack" hơn là ai "đã hack" chắc cũng cho thấy đây là chốn vô luật lệ cỡ nào)
+
+## Cục diện mới
+
+Bên tấn công dùng AI thì bên phòng thủ cũng phải dùng AI. Nghe nói gần đây Bill Gates cũng nói [điều tương tự](https://www.gatesnotes.com/an-open-letter-to-congress).
+
+Ông ấy nói cứ cho mọi người tùy chỉnh AI thoải mái, nhưng những mô hình mạnh thì chỉ được chạy trên các nền tảng vẫn giữ lớp an toàn và giám sát.
+
+Nhưng chuyện này có khả thi không? Mô hình tải về một lần là xong rồi còn gì. Muốn chặn thật thì rốt cuộc phải nhét thứ gì đó kiểu DRM vào thẳng phần cứng, như máy chơi game console. Mà nghe nói ngay cả console, dạo này [giả lập PS5 trên PC](https://arstechnica.com/gaming/2026/10/ps5-emulation-is-suddenly-making-big-strides-on-pc) cũng bắt đầu chạy được dần dần rồi..
+
+Còn ở Quốc hội Mỹ, nghe nói đã có [dự luật yêu cầu xác minh danh tính khi tải xuống một số mô hình AI](https://www.tomshardware.com/tech-industry/artificial-intelligence/bipartisan-safe-and-trace-bills-target-ai-with-strict-developer-liability-proposals-would-let-the-us-block-open-weight-downloads-and-force-bank-style-id-checks-on-huggingface). Nếu mục đích là làm cho việc tấn công đắt thêm (một chút xíu nữa) thì có khi cũng hiệu quả.. Chắc giống phần mềm lậu thôi, không phải là không tải được, mà người ta không tải vì rủi ro, vì chất lượng các thứ.
+
+Dù sao thì chẳng ai yên tâm chỉ vì nghe câu "AI bảo hệ thống mình an toàn". Vẫn cần một người đứng giữa (không phải kiểu tấn công man-in-the-middle đâu) giải thích cho cấp quản lý một cách dễ hiểu. Và giờ AI đã thành thứ bắt buộc trong phòng thủ, mình nghĩ ngành phát triển phần mềm rồi cũng sẽ có những vai trò mới.
+
+Gì thì gì, chắc một thời gian tới tin tức về việc layoff lập trình viên bừa bãi sẽ lắng xuống.
+
+## Thế giới là bit
+
+Nghe nói trong vật lý lượng tử có quan điểm rằng hạt, hay vật chất, rốt cuộc cũng là bit (nghe đâu vật chất chỉ bộc lộ tính chất khi trao đổi thông tin). Những bit phần mềm mình làm đang thật sự làm thế giới chuyển động, mà những hạt được chuyển động đó cuối cùng cũng là bit. Như đi trọn một vòng rồi quay về chỗ cũ, mình thấy hay hay.
+
+Thịt heo thì mua được rồi. Trên đó dán sẵn thông tin còn hai ngày là hết hạn, và bản ngã của mình đã tiêu thụ cả thông tin lẫn vật chất cùng một lúc.
+
+![Thịt nạc vai heo cắt lát của Woolworths ghi Best Before 17.12.26](./pork-best-before.avif)
