@@ -10,10 +10,6 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         class="snow-globe-button"
         type="button"
         aria-label={t('christmas.snowStart')}
-        aria-describedby="snow-globe-hint"
-        data-start-label={t('christmas.snowStart')}
-        data-idle-hint={t('christmas.snowHint')}
-        data-snowing-hint={t('christmas.snowing')}
     >
         <span class="globe" aria-hidden="true">
             <span class="shine"></span>
@@ -44,16 +40,14 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         </span>
         <span class="stand" aria-hidden="true"></span>
     </button>
-    <span id="snow-globe-hint" class="hint" aria-live="polite">{t('christmas.snowHint')}</span>
 </div>
 <div class="christmas-snow" transition:persist="christmas-snow" aria-hidden="true" hidden></div>
 
 <script>
     let button = document.querySelector<HTMLButtonElement>('.snow-globe-button');
-    let hint = document.getElementById('snow-globe-hint');
     const snow = document.querySelector<HTMLElement>('.christmas-snow');
 
-    if (button && hint && snow) {
+    if (button && snow) {
         let snowing = false;
         let nextFlakeTimer: number | undefined;
         let hideTimer: number | undefined;
@@ -189,14 +183,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
             storming = false;
             stormStrength = 0;
             button?.classList.remove('is-shaking');
-            syncButton();
             // Retain each flake's wind offset: it settles from its current position.
-        }
-
-        function syncButton() {
-            if (!button || !hint) return;
-            button.setAttribute('aria-label', button.dataset.startLabel ?? '');
-            hint.textContent = (storming ? button.dataset.snowingHint : button.dataset.idleHint) ?? '';
         }
 
         function setSnowing(active: boolean, immediate = false) {
@@ -206,10 +193,6 @@ const t = useTranslations(getLangFromUrl(Astro.url));
             snowing = active;
             if (!active) {
                 stopStorm();
-            }
-            syncButton();
-
-            if (!active) {
                 if (immediate || reducedMotion.matches) {
                     snow.replaceChildren();
                     flakes.clear();
@@ -245,7 +228,6 @@ const t = useTranslations(getLangFromUrl(Astro.url));
             button.classList.remove('is-shaking');
             void button.offsetWidth;
             button.classList.add('is-shaking');
-            syncButton();
             stormFrame = window.requestAnimationFrame(animateStorm);
         }
 
@@ -263,9 +245,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 
         function connectButton() {
             button = document.querySelector<HTMLButtonElement>('.snow-globe-button');
-            hint = document.getElementById('snow-globe-hint');
             syncTheme();
-            syncButton();
         }
         // Delegate clicks so newly translated controls work without retaining old buttons.
         document.addEventListener('click', event => {
@@ -424,10 +404,6 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         border-top: 2px solid #c2975b;
         border-radius: 3px 3px 5px 5px;
         background: linear-gradient(#ad7650, #6e4430);
-    }
-    .hint {
-        color: rgb(var(--gray));
-        font-size: 0.75rem;
     }
     .is-shaking { animation: globe-shake 0.65s ease-in-out; }
     .christmas-snow {
