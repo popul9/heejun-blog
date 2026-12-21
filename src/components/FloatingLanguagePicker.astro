@@ -109,16 +109,19 @@ const currentLangLabel = LOCALE_LABELS[lang] || "Language";
         </button>
 
         <div class="lang-menu" id="lang-menu" inert>
-            {
-                languages.map((l) => (
-                    <a
-                        href={getLocalizedPathname(path, l.code)}
-                        class={`lang-option ${lang === l.code ? "active" : ""}`}
-                    >
-                        {l.label}
-                    </a>
-                ))
-            }
+            <div class="lang-menu-list">
+                {
+                    languages.map((l, i) => (
+                        <a
+                            href={getLocalizedPathname(path, l.code)}
+                            class={`lang-option ${lang === l.code ? "active" : ""}`}
+                            style={`--i: ${i}`}
+                        >
+                            {l.label}
+                        </a>
+                    ))
+                }
+            </div>
         </div>
     </div>
 
@@ -133,6 +136,7 @@ const currentLangLabel = LOCALE_LABELS[lang] || "Language";
         bottom: 2rem;
         right: 2rem;
         z-index: 9999;
+        transform-origin: bottom right;
         display: flex !important;
         flex-direction: column;
         border-radius: 24px;
@@ -284,27 +288,32 @@ const currentLangLabel = LOCALE_LABELS[lang] || "Language";
         transform: rotate(180deg);
     }
 
+    /* 0fr -> 1fr animates to the real content height. */
     .lang-menu {
-        max-height: 0;
+        display: grid;
+        grid-template-rows: 0fr;
         opacity: 0;
-        overflow: hidden;
-        transform: scaleY(0.85) translateY(-8px);
-        transform-origin: top center;
-        transition: max-height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
-            opacity 0.6s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
-            margin 0.6s ease, padding 0.6s ease;
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
+        transform: translateY(-8px);
+        transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-property: grid-template-rows, opacity, transform, margin,
+            padding;
         margin-top: 0;
         padding-top: 0;
         border-top: 1px solid transparent;
     }
 
+    .lang-menu-list {
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
     .floating-lang-toggle.is-expanded .lang-menu {
-        max-height: 280px;
+        grid-template-rows: 1fr;
         opacity: 1;
-        transform: scaleY(1) translateY(0);
+        transform: translateY(0);
         margin-top: 0.6rem;
         padding-top: 0.6rem;
         border-top: 1px solid rgba(255, 255, 255, 0.2);
@@ -330,21 +339,24 @@ const currentLangLabel = LOCALE_LABELS[lang] || "Language";
         letter-spacing: 0.02em;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
         padding-left: 1.8rem;
-        transition: opacity 0.2s ease, transform 0.2s ease,
-            text-shadow 0.2s ease;
+        transition: opacity 0.15s ease, transform 0.15s ease;
         display: block;
-        opacity: 0.8;
+        opacity: 0;
         transform: translateX(-6px);
     }
 
-    .lang-option:hover {
+    .floating-lang-toggle.is-expanded .lang-option {
         opacity: 1;
-        transform: translateX(4px);
+        transform: translateX(0);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition-delay: calc(var(--i) * 0.03s);
+    }
+
+    .lang-option:hover {
         text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
 
     .lang-option.active {
-        opacity: 1;
         font-weight: 700;
     }
     .floating-lang-toggle .lg-border {
@@ -579,106 +591,72 @@ const currentLangLabel = LOCALE_LABELS[lang] || "Language";
         cleanups.splice(0).forEach(cleanup => cleanup());
     }
 
+    function setupLiquidGlass(container: HTMLElement) {
+        const filter = container.querySelector<SVGFilterElement>("filter")!;
+        const dispImg = container.querySelector<SVGFEImageElement>(".lg-disp-img")!;
+        const specImg = container.querySelector<SVGFEImageElement>(".lg-spec-img")!;
+
+        // Draw the maps once and only stretch them afterwards. Redrawing at
+        // another size changes the refraction, which shows up as a jump.
+        const w = container.offsetWidth;
+        const h = container.offsetHeight;
+        dispImg.setAttribute("href", buildDisplacementMap(w, h));
+        specImg.setAttribute("href", buildSpecularMap(w, h));
+
+        const ro = new ResizeObserver(() => {
+            // offsetWidth/Height ignore the bounce's scale.
+            for (const el of [filter, dispImg, specImg]) {
+                el.setAttribute("width", String(container.offsetWidth));
+                el.setAttribute("height", String(container.offsetHeight));
+            }
+        });
+        ro.observe(container);
+        cleanups.push(() => ro.disconnect());
+    }
+
+    // One soft overshoot. Scaling both axes equally keeps the text undistorted.
+    function bounce(container: HTMLElement, expanded: boolean) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        container.animate(
+            {
+                scale: [1, expanded ? 1.035 : 0.97, 1],
+                offset: [0, 0.35, 1],
+                easing: ["ease-out", "ease-in-out"],
+            },
+            450
+        );
+    }
+
     function setupLanguagePicker() {
         cleanupLanguagePicker();
         const listeners = new AbortController();
         cleanups.push(() => listeners.abort());
         document.querySelectorAll<HTMLElement>(".floating-lang-toggle").forEach((container) => {
             if (isSafari) container.classList.add("safari-fallback");
-            let cachedW = 0;
-            let cachedH = 0;
+            else setupLiquidGlass(container);
 
-            function applyLiquidGlass() {
-                const el = container;
+            const btn = container.querySelector<HTMLButtonElement>(".lang-toggle-btn")!;
+            const menu = container.querySelector<HTMLElement>(".lang-menu")!;
 
-                const rect = el.getBoundingClientRect();
-                const w = Math.round(rect.width);
-                const h = Math.round(rect.height);
-                if (!w || !h) return;
+            function setExpanded(expanded: boolean) {
+                container.classList.toggle("is-expanded", expanded);
+                btn.setAttribute("aria-expanded", String(expanded));
+                menu.inert = !expanded;
+                bounce(container, expanded);
+            }
 
-                if (w === cachedW && h === cachedH) return;
-                cachedW = w;
-                cachedH = h;
+            btn.addEventListener("click", () => {
+                setExpanded(!container.classList.contains("is-expanded"));
+            });
 
-                const dispImg = el.querySelector<SVGImageElement>(".lg-disp-img");
-                const specImg = el.querySelector<SVGImageElement>(".lg-spec-img");
-                const filter = el.querySelector<SVGFilterElement>("filter");
-                if (!dispImg || !specImg || !filter) return;
-
-                filter.setAttribute("width", String(w));
-                filter.setAttribute("height", String(h));
-
-                for (const img of [dispImg, specImg]) {
-                    img.setAttribute("x", "0");
-                    img.setAttribute("y", "0");
-                    img.setAttribute("width", String(w));
-                    img.setAttribute("height", String(h));
+            document.addEventListener("click", (e) => {
+                if (
+                    container.classList.contains("is-expanded") &&
+                    !container.contains(e.target as Node)
+                ) {
+                    setExpanded(false);
                 }
-
-                dispImg.setAttribute("href", buildDisplacementMap(w, h));
-                specImg.setAttribute("href", buildSpecularMap(w, h));
-            }
-
-            function scheduleGlass() {
-                cancelAnimationFrame(frame);
-                frame = requestAnimationFrame(applyLiquidGlass);
-            }
-            let frame = 0;
-            scheduleGlass();
-            cleanups.push(() => cancelAnimationFrame(frame));
-
-            const btn = container.querySelector<HTMLButtonElement>(".lang-toggle-btn");
-            const menu = container.querySelector<HTMLElement>(".lang-menu");
-
-            if (btn && container) {
-                btn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const isExpanding = !container.classList.contains("is-expanded");
-                    container.classList.toggle("is-expanded");
-                    btn.setAttribute("aria-expanded", String(isExpanding));
-                    if (menu) menu.inert = !isExpanding;
-
-                    const options =
-                        container.querySelectorAll<HTMLElement>(".lang-option");
-                    options.forEach((opt, i) => {
-                        opt.style.transition = isExpanding
-                            ? `opacity 0.3s ease ${
-                                  0.1 + i * 0.06
-                              }s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) ${
-                                  0.1 + i * 0.06
-                              }s`
-                            : `opacity 0.15s ease, transform 0.15s ease`;
-                        opt.style.opacity = isExpanding ? "1" : "0";
-                        opt.style.transform = isExpanding
-                            ? "translateX(0)"
-                            : "translateX(-6px)";
-                    });
-                });
-
-                document.addEventListener("click", (e) => {
-                    if (
-                        container.classList.contains("is-expanded") &&
-                        !container.contains(e.target as Node)
-                    ) {
-                        container.classList.remove("is-expanded");
-                        btn.setAttribute("aria-expanded", "false");
-                        if (menu) menu.inert = true;
-                    }
-                }, { signal: listeners.signal });
-            }
-
-            const ResizeObserver = window.ResizeObserver;
-            if (ResizeObserver && container) {
-                const ro = new ResizeObserver(scheduleGlass);
-                ro.observe(container);
-                cleanups.push(() => ro.disconnect());
-            } else {
-                window.addEventListener(
-                    "resize",
-                    scheduleGlass,
-                    { passive: true, signal: listeners.signal }
-                );
-            }
+            }, { signal: listeners.signal });
         });
     }
 
