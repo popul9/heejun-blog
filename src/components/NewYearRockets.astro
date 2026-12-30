@@ -4,7 +4,7 @@ import { getLangFromUrl, useTranslations } from '../i18n/utils';
 const t = useTranslations(getLangFromUrl(Astro.url));
 const rockets = [
     { show: 'year', tilt: -5, body: '#b9802f', nose: '#ffe2a0', mark: 'M17 29Q22 24 27 29Q27 33 17 42H27' },
-    { show: 'braces', tilt: 3, body: '#7650a8', nose: '#cca4ff', mark: 'M20 28Q17 28 17 31V33Q17 36 15.500 36Q17 36 17 39V41Q17 44 20 44M24 28Q27 28 27 31V33Q27 36 28.500 36Q27 36 27 39V41Q27 44 24 44' },
+    { show: 'logo', tilt: 3, body: '#7650a8', nose: '#cca4ff', mark: 'M20 28Q17 28 17 31V33Q17 36 15.500 36Q17 36 17 39V41Q17 44 20 44M24 28Q27 28 27 31V33Q27 36 28.500 36Q27 36 27 39V41Q27 44 24 44M23.500 30L20.500 42' },
     { show: 'willow', tilt: -2, body: '#8a6025', nose: '#d9b974', mark: 'M22 26V46M18 46V34Q18 28 22 26Q26 28 26 34V46' },
     { show: 'rhythm', tilt: 5, body: '#ad306f', nose: '#f39bcc', mark: 'M17 44V37M20.500 44V30M24 44V34M27.500 44V27' },
     { show: 'candy', tilt: -3, body: '#3f7f9c', nose: '#a5e0b0', mark: 'M18 28h.01M26 32h.01M18 38h.01M26 44h.01' },
@@ -72,6 +72,10 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
     // Pen strokes for "2027", each digit in a 32 x 52 box.
     const TWO = 'M0 13C0-4 29-4 29 13C29 27 4 36 0 52H31';
     const DIGITS = [TWO, 'M16 0C-5 0-5 52 16 52C37 52 37 0 16 0', TWO, 'M0 0H31L11 52'];
+
+    // The {/} of the site logo (public/favicon-default-breaker-v2.svg), in its 64 x 64 box.
+    const LOGO_BRACE = 'M24 13h-3c-6 0-9 4-9 10v3c0 3-1 4-4 5v5c3 1 4 2 4 5v1c0 6 3 9 9 9v-6c-3 0-3-2-3-5v-1c0-3-1-5-4-6 3-1 4-3 4-6v-4c0-3 1-4 4-4h2Z';
+    const LOGO_SLASH = 'M36 12h6L28 52h-6Z';
 
     type Burst = (x: number, y: number) => void;
 
@@ -234,24 +238,24 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
             pen = { points, drawn: 0, alpha: 1 };
         };
 
-        const braces = (x: number, y: number) => {
-            const sample = document.createElement('canvas');
-            sample.width = 200;
-            sample.height = 130;
-            const sampleCtx = sample.getContext('2d')!;
-            sampleCtx.font = '700 110px monospace';
-            sampleCtx.textAlign = 'center';
-            sampleCtx.textBaseline = 'middle';
-            sampleCtx.fillText('{', 50, 65);
-            sampleCtx.fillText('}', 150, 65);
-            const pixels = sampleCtx.getImageData(0, 0, 200, 130).data;
-            for (let row = 0; row < 130; row += 4) {
-                for (let col = 0; col < 200; col += 4) {
-                    if (pixels[(row * 200 + col) * 4 + 3] < 120) continue;
-                    spark(x, y, 0, 0, {
-                        target: { x: x + (col - 100) * 1.5 * scale, y: y + (row - 65) * 1.5 * scale },
-                        color: col < 100 ? PURPLE : BLUE, life: 150 + Math.random() * 50, size: 2.2,
-                    });
+        const logo = (x: number, y: number) => {
+            // The right brace is the left one, turned around the middle of the box.
+            const parts = [
+                { path: LOGO_BRACE, flip: 1, color: PURPLE },
+                { path: LOGO_SLASH, flip: 1, color: GOLD },
+                { path: LOGO_BRACE, flip: -1, color: BLUE },
+            ];
+            const sampleCtx = document.createElement('canvas').getContext('2d')!;
+            for (const { path, flip, color } of parts) {
+                const shape = new Path2D(path);
+                for (let row = -32; row < 32; row += 1.4) {
+                    for (let col = -32; col < 32; col += 1.4) {
+                        if (!sampleCtx.isPointInPath(shape, 32 + col * flip, 32 + row * flip)) continue;
+                        spark(x, y, 0, 0, {
+                            target: { x: x + col * 4.2 * scale, y: y + row * 4.2 * scale },
+                            color, life: 150 + Math.random() * 50, size: 2.2,
+                        });
+                    }
                 }
             }
             ball(x, y, 50, 4.5, { color: GOLD, life: 50, size: 1.2 });
@@ -266,10 +270,10 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
             ball(x, y, 35, 2, { color: center, life: 60, size: 2 });
         };
 
-        // The year stays above the braces, so both can be read when they play together.
+        // The year stays above the logo, so both can be read when they play together.
         const shows: Record<string, (planted: SVGSVGElement) => void> = {
             year: planted => liftOff(planted, centerX, height * 0.2, writeYear),
-            braces: planted => liftOff(planted, centerX, height * 0.5, braces),
+            logo: planted => liftOff(planted, centerX, height * 0.5, logo),
             willow: planted => {
                 willows++;
                 after(RELOAD_FRAMES, () => willows--);

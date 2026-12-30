@@ -42,7 +42,7 @@ export function useTranslations(lang: Locale) {
             'theme.dark': { ko: '다크', en: 'Dark', zh: '深色', th: 'มืด', vi: 'Tối' },
             'newYear.fuse': { ko: '폭죽 모두 터뜨리기', en: 'Light all fireworks', zh: '点燃所有烟花', th: 'จุดดอกไม้ไฟทั้งหมด', vi: 'Đốt tất cả pháo hoa' },
             'newYear.year': { ko: '2027 폭죽', en: '2027 fireworks', zh: '2027烟花', th: 'ดอกไม้ไฟ 2027', vi: 'Pháo hoa 2027' },
-            'newYear.braces': { ko: '중괄호 폭죽', en: 'Curly braces fireworks', zh: '大括号烟花', th: 'ดอกไม้ไฟรูปวงเล็บปีกกา', vi: 'Pháo hoa dấu ngoặc nhọn' },
+            'newYear.logo': { ko: '로고 폭죽', en: 'Logo fireworks', zh: '标志烟花', th: 'ดอกไม้ไฟรูปโลโก้', vi: 'Pháo hoa logo' },
             'newYear.willow': { ko: '금빛 버들 폭죽', en: 'Golden willow fireworks', zh: '金柳烟花', th: 'ดอกไม้ไฟต้นหลิวสีทอง', vi: 'Pháo hoa liễu vàng' },
             'newYear.rhythm': { ko: '리듬 폭죽', en: 'Rhythm fireworks', zh: '节奏烟花', th: 'ดอกไม้ไฟตามจังหวะ', vi: 'Pháo hoa theo nhịp' },
             'newYear.candy': { ko: '사탕 폭죽', en: 'Candy fireworks', zh: '糖果烟花', th: 'ดอกไม้ไฟสีลูกกวาด', vi: 'Pháo hoa kẹo ngọt' },
