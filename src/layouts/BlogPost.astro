@@ -42,7 +42,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const author = {
 	'@type': 'Person',
 	name: 'Heejun Moon',
-	url: new URL(getLocalizedPathname('/about', lang), Astro.site).href,
+	url: new URL(getLocalizedPathname('/about/', lang), Astro.site).href,
 	sameAs: SOCIAL_LINKS,
 };
 
@@ -175,6 +175,6 @@ const structuredData =
 				</div>
 			</article>
 		</main>
-		<Footer />
+		<Footer availableLocales={availableLocales} />
 	</body>
 </html>

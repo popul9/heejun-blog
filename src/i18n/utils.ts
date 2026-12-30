@@ -173,7 +173,7 @@ export function getLocalizedPathname(pathname: string, locale: Locale) {
     if (locale === DEFAULT_LOCALE) {
         return path;
     }
-    return `/${locale}${path === '/' ? '' : path}`;
+    return `/${locale}${path}`;
 }
 
 /**

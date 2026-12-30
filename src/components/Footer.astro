@@ -6,16 +6,22 @@ import {
 	getLangFromUrl,
 	getLocalizedPathname,
 	useTranslations,
+	type Locale,
 } from "../i18n/utils";
 
+interface Props {
+	availableLocales?: readonly Locale[];
+}
+
+const { availableLocales } = Astro.props;
 const today = new Date();
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const localizedAbout = getLocalizedPathname("/about", lang);
+const localizedAbout = getLocalizedPathname("/about/", lang);
 const rssUrl = new URL(getLocalizedPathname("/rss.xml", lang), Astro.site).href;
 ---
 
-<FloatingLanguagePicker />
+<FloatingLanguagePicker availableLocales={availableLocales} />
 <SnowGlobe />
 <footer>
 	<FestivalGreeting />

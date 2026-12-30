@@ -11,12 +11,12 @@ import ChristmasLights from "./ChristmasLights.astro";
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const localizedHome = getLocalizedPathname("/", lang);
-const localizedWonderer = getLocalizedPathname("/wonderer", lang);
-const localizedDeveloper = getLocalizedPathname("/developer", lang);
-const localizedroamer = getLocalizedPathname("/roamer", lang);
-const localizedMelophile = getLocalizedPathname("/melophile", lang);
-const localizedFoodie = getLocalizedPathname("/foodie", lang);
-const localizedAbout = getLocalizedPathname("/about", lang);
+const localizedWonderer = getLocalizedPathname("/wonderer/", lang);
+const localizedDeveloper = getLocalizedPathname("/developer/", lang);
+const localizedroamer = getLocalizedPathname("/roamer/", lang);
+const localizedMelophile = getLocalizedPathname("/melophile/", lang);
+const localizedFoodie = getLocalizedPathname("/foodie/", lang);
+const localizedAbout = getLocalizedPathname("/about/", lang);
 ---
 
 <header>

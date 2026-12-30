@@ -44,7 +44,7 @@ heroImage: './project.webp'
 不过今天第三天看下来，好像也还好？哈哈
 
 ### 很期待。
-就像之前<a href="https://heejun.net/zh/developer/language-picker" target="_blank" rel="noopener noreferrer">语言选择器那篇文章</a>里提到的，我喜欢优化 (先不管能不能体感到)。我的 Spring Boot 用 GraalVM 编译，在 GitHub Actions 上要跑 45 分钟。
+就像之前<a href="https://heejun.net/zh/developer/language-picker/" target="_blank" rel="noopener noreferrer">语言选择器那篇文章</a>里提到的，我喜欢优化 (先不管能不能体感到)。我的 Spring Boot 用 GraalVM 编译，在 GitHub Actions 上要跑 45 分钟。
 ![blog placeholder](./github-action.webp)
 而且编译环境也要仔细调，默认内存分配（差一点点到 8GB）勉强能安全编译进去，并行核心数也要手动配。
 最糟糕的是，费尽心思编译成功了，运行时还是经常报错（反射问题）。
