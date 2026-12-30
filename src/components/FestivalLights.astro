@@ -1,9 +1,9 @@
-<div class="christmas-lights" aria-hidden="true">
+<div class="festival-lights" aria-hidden="true">
     {Array.from({ length: 19 }, () => <span class="bulb" />)}
 </div>
 
 <style>
-    .christmas-lights {
+    .festival-lights {
         position: relative;
         display: flex;
         justify-content: space-around;
@@ -14,10 +14,10 @@
         opacity: 0;
         transition: opacity 200ms ease;
     }
-    :global([data-theme="dark"]) .christmas-lights {
+    :global([data-theme="dark"]) .festival-lights {
         opacity: 1;
     }
-    .christmas-lights::before {
+    .festival-lights::before {
         content: '';
         position: absolute;
         inset: 0 0 auto;
@@ -44,12 +44,12 @@
         background: #76647d;
     }
     .bulb:nth-child(3n) {
-        background: #cf7568;
-        box-shadow: 0 0 10px #cf756877;
+        background: #f39bcc;
+        box-shadow: 0 0 10px #f39bcc77;
     }
     .bulb:nth-child(4n) {
-        background: #91b17a;
-        box-shadow: 0 0 10px #91b17a66;
+        background: #cca4ff;
+        box-shadow: 0 0 10px #cca4ff66;
     }
     .bulb:nth-child(-n+4), .bulb:nth-last-child(-n+4) { top: 10px; }
     .bulb:first-child, .bulb:last-child { top: 7px; }
@@ -57,12 +57,12 @@
         .bulb:nth-child(even) { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .christmas-lights { transition: none; }
+        .festival-lights { transition: none; }
     }
     @media (forced-colors: active) {
-        :global([data-theme="dark"]) .christmas-lights { opacity: 0; }
+        :global([data-theme="dark"]) .festival-lights { opacity: 0; }
     }
     @media print {
-        .christmas-lights { display: none; }
+        .festival-lights { display: none; }
     }
 </style>

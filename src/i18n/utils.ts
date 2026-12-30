@@ -40,10 +40,12 @@ export function useTranslations(lang: Locale) {
             'theme.label': { ko: '화면 모드', en: 'Appearance', zh: '外观', th: 'รูปแบบหน้าจอ', vi: 'Giao diện' },
             'theme.light': { ko: '라이트', en: 'Light', zh: '浅色', th: 'สว่าง', vi: 'Sáng' },
             'theme.dark': { ko: '다크', en: 'Dark', zh: '深色', th: 'มืด', vi: 'Tối' },
-            'christmas.snowStart': {
-                ko: '스노우볼을 흔들어 6초간 눈보라 일으키기', en: 'Shake the snow globe for a 6-second blizzard', zh: '摇动水晶球，唤起6秒暴风雪',
-                th: 'เขย่าลูกแก้วให้เกิดพายุหิมะ 6 วินาที', vi: 'Lắc quả cầu để tạo bão tuyết trong 6 giây',
-            },
+            'newYear.fuse': { ko: '폭죽 모두 터뜨리기', en: 'Light all fireworks', zh: '点燃所有烟花', th: 'จุดดอกไม้ไฟทั้งหมด', vi: 'Đốt tất cả pháo hoa' },
+            'newYear.year': { ko: '2027 폭죽', en: '2027 fireworks', zh: '2027烟花', th: 'ดอกไม้ไฟ 2027', vi: 'Pháo hoa 2027' },
+            'newYear.braces': { ko: '중괄호 폭죽', en: 'Curly braces fireworks', zh: '大括号烟花', th: 'ดอกไม้ไฟรูปวงเล็บปีกกา', vi: 'Pháo hoa dấu ngoặc nhọn' },
+            'newYear.willow': { ko: '금빛 버들 폭죽', en: 'Golden willow fireworks', zh: '金柳烟花', th: 'ดอกไม้ไฟต้นหลิวสีทอง', vi: 'Pháo hoa liễu vàng' },
+            'newYear.rhythm': { ko: '리듬 폭죽', en: 'Rhythm fireworks', zh: '节奏烟花', th: 'ดอกไม้ไฟตามจังหวะ', vi: 'Pháo hoa theo nhịp' },
+            'newYear.candy': { ko: '사탕 폭죽', en: 'Candy fireworks', zh: '糖果烟花', th: 'ดอกไม้ไฟสีลูกกวาด', vi: 'Pháo hoa kẹo ngọt' },
             'site.title': {
                 ko: "희준의 넷",
                 en: "Heejun's Net",

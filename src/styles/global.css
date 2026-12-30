@@ -15,7 +15,7 @@
 	--border: #e5e9f0;
 	--glow: transparent;
 	--stage-pink: #ad306f;
-	--christmas-gold: #8a6025;
+	--festival-gold: #8a6025;
 	--black: 15, 18, 25;
 	--gray: 96, 115, 159;
 	--gray-light: 229, 233, 240;
@@ -26,7 +26,7 @@
 		rgba(var(--gray), 33%);
 }
 
-/* Keep navigation immediate, including the persistent snow overlay. */
+/* Keep navigation immediate, with no cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation: none;
@@ -44,7 +44,7 @@
 	--border: #433153;
 	--glow: #b46bff33;
 	--stage-pink: #f39bcc;
-	--christmas-gold: #d9b974;
+	--festival-gold: #d9b974;
 	--black: 232, 226, 238;
 	--gray: 184, 166, 203;
 	--gray-light: 48, 35, 64;
@@ -91,7 +91,7 @@ body > footer {
 	position: relative;
 	z-index: 2;
 }
-/* Snow crosses the navigation and post hero, while reading surfaces cover it. */
+/* The header and posts form no layer of their own; only the text inside posts does. */
 body > header,
 body > main.post-main {
 	z-index: auto;
@@ -211,7 +211,7 @@ hr {
 }
 .site-logo a::after {
 	content: '✦';
-	color: var(--christmas-gold);
+	color: var(--festival-gold);
 	font-size: 0.7em;
 	margin-left: 0.5em;
 	visibility: hidden;
@@ -254,7 +254,7 @@ hr {
 	color: rgb(var(--black));
 }
 [data-theme="dark"] .prose a {
-	text-decoration-color: var(--christmas-gold);
+	text-decoration-color: var(--festival-gold);
 	text-underline-offset: 4px;
 }
 [data-theme="dark"] .astro-code,

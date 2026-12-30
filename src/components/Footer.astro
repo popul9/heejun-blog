@@ -1,7 +1,7 @@
 ---
 import FloatingLanguagePicker from "./FloatingLanguagePicker.astro";
 import FestivalGreeting from "./FestivalGreeting.astro";
-import SnowGlobe from "./SnowGlobe.astro";
+import NewYearRockets from "./NewYearRockets.astro";
 import {
 	getLangFromUrl,
 	getLocalizedPathname,
@@ -22,7 +22,7 @@ const rssUrl = new URL(getLocalizedPathname("/rss.xml", lang), Astro.site).href;
 ---
 
 <FloatingLanguagePicker availableLocales={availableLocales} />
-<SnowGlobe />
+<NewYearRockets />
 <footer>
 	<FestivalGreeting />
 	<button type="button" class="rss-copy" data-url={rssUrl} data-copied={t("footer.rss.copied")}>
