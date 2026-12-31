@@ -1,0 +1,261 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<!-- The light theme's New Year: the morning after the fireworks of the dark one (NewYearRockets). -->
+<div class="new-year-sunrise">
+    <button class="sun-button" type="button" aria-label={t('newYear.sunrise')}></button>
+    <div class="sky" aria-hidden="true">
+        <div class="sun"></div>
+        <!-- 2027, with the logo for its zero. The digits are drawn to match it. -->
+        <svg class="year" viewBox="-8 -8 467 116">
+            <path d="M4.5,27 C4.5,10 15.7,0 33.6,0 C51.5,0 62.7,10 62.7,26 C62.7,38 56,46 47,55 L4.5,100 L65,100" />
+            <g transform="translate(114 0)">
+                <path d="M31.4,0 C22.4,0 17.9,8 17.9,18 L17.9,36 C17.9,45 13.4,50 3.4,50 C13.4,50 17.9,55 17.9,64 L17.9,82 C17.9,92 22.4,100 31.4,100" />
+                <path d="M67,3 L48.5,97" />
+                <path d="M31.4,0 C22.4,0 17.9,8 17.9,18 L17.9,36 C17.9,45 13.4,50 3.4,50 C13.4,50 17.9,55 17.9,64 L17.9,82 C17.9,92 22.4,100 31.4,100" transform="translate(115.5 0) scale(-1 1)" />
+            </g>
+            <path d="M4.5,27 C4.5,10 15.7,0 33.6,0 C51.5,0 62.7,10 62.7,26 C62.7,38 56,46 47,55 L4.5,100 L65,100" transform="translate(277 0)" />
+            <path d="M2.2,0 L65,0 L26.9,100" transform="translate(384 0)" />
+        </svg>
+    </div>
+    <div class="daylight" aria-hidden="true">
+        <div class="light"></div>
+        <div class="squint"></div>
+    </div>
+    <div class="glare" aria-hidden="true">
+        <div class="bloom"></div>
+    </div>
+    <button class="night-button" type="button">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M14 9.8A6.3 6.3 0 0 1 6.2 2 6.3 6.3 0 1 0 14 9.8Z" /></svg>
+        {t('newYear.night')}
+    </button>
+</div>
+<div class="nightfall" aria-hidden="true"></div>
+
+<script>
+    const DAY_MS = 18000; // From the click until the sun goes down again.
+    const NIGHTFALL_MS = 3000; // As long as the sun takes to go down.
+    let sunset = 0;
+
+    // Sets the sun and switches to the dark theme behind the darkness. The rockets there are left for the visitor to light.
+    function bringNight(scene: HTMLElement) {
+        const darkness = document.querySelector('.nightfall')!;
+        window.clearTimeout(sunset);
+        scene.classList.remove('is-risen');
+        darkness.classList.add('is-dark');
+        window.setTimeout(() => {
+            darkness.classList.remove('is-dark');
+            if (!scene.isConnected || document.documentElement.dataset.theme === 'dark') return;
+            const horizon = scene.getBoundingClientRect().bottom;
+            document.querySelector<HTMLButtonElement>('.theme-toggle')!.click();
+            // The rockets take less room than the sunrise. Keep the ground where it was.
+            const ground = document.querySelector('.new-year-rockets')!.getBoundingClientRect().bottom;
+            window.scrollBy({ top: ground - horizon, behavior: 'instant' });
+        }, NIGHTFALL_MS);
+    }
+
+    // Delegated, so the sun still works after moving to another page.
+    document.addEventListener('click', event => {
+        const button = (event.target as Element).closest('.sun-button, .night-button');
+        if (!button) return;
+        const scene = button.parentElement!;
+        if (button.matches('.night-button')) {
+            bringNight(scene);
+            return;
+        }
+        window.clearTimeout(sunset);
+        if (scene.classList.toggle('is-risen')) {
+            sunset = window.setTimeout(() => scene.classList.remove('is-risen'), DAY_MS);
+        }
+    });
+</script>
+
+<style>
+    /* How far the sun has climbed, whether it peeks out for a pointer, and how far the eyes have adjusted to it. Registered, so they can be animated. */
+    @property --up { syntax: '<number>'; inherits: true; initial-value: 0; }
+    @property --peek { syntax: '<number>'; inherits: true; initial-value: 0; }
+    @property --adjusted { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+    /* Transitions on the plain rules play at sunset, those under .is-risen at sunrise. */
+    .new-year-sunrise {
+        --climb: calc(178 * var(--up) + 10 * var(--peek)); /* In px, from where the top 28px of the 104px sun show. */
+        --shown: min(1, (28 + var(--climb)) / 104);
+        --exposed: calc(var(--shown) * var(--shown) * (3 - 2 * var(--shown))); /* Share of the disc above the horizon. All the light depends on it. */
+        /* Dazzles more the more of the sun is out, until the eyes adjust. They stay adjusted until it is down. */
+        --burst: min(1, var(--climb) / 76); /* 1 as soon as all of the sun is out. */
+        --dazzle: calc(0.45 * var(--burst) * var(--burst) * (1 - var(--adjusted)));
+        --below: calc((178 - var(--climb)) * 1px); /* How far the sun still is from its highest point. */
+        transition: --up 3s cubic-bezier(0.4, 0.05, 0.5, 1), --peek 0.9s ease-out, --adjusted 0s 3s;
+        display: none;
+        position: relative; /* No z-index: .daylight has to blend with the whole page. */
+        height: 210px;
+        border-bottom: 1px solid var(--border);
+    }
+    /* The delay of --adjusted is when all of the sun is out: the glare peaks there and fades at once. */
+    .new-year-sunrise.is-risen {
+        --up: 1;
+        --adjusted: 1;
+        transition: --up 4s cubic-bezier(0.4, 0.1, 0.5, 1), --peek 0.9s ease-out, --adjusted 4s cubic-bezier(0.3, 0.3, 0.4, 1) 1.6s;
+    }
+    .new-year-sunrise:not(.is-risen):has(.sun-button:hover) { --peek: 1; }
+    :global([data-theme="light"]) .new-year-sunrise { display: block; }
+    .sun-button {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 180px;
+        height: 100px;
+        margin-left: -90px;
+        padding: 0;
+        border: 0;
+        border-radius: 90px 90px 0 0;
+        background: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .is-risen .sun-button { height: 100%; }
+
+    /* Its bottom edge is the horizon and hides all below it. */
+    .sky {
+        position: absolute;
+        inset: -200px 0 0;
+        z-index: 4; /* Above .daylight, which would tint the sun. */
+        overflow: hidden;
+        pointer-events: none;
+    }
+    /* No outline: it only fades from the middle. Always amber. What turns it white for a moment is .bloom, over it. */
+    .sun {
+        position: absolute;
+        bottom: -56px;
+        left: 50%;
+        width: 420px;
+        height: 420px;
+        margin-left: -210px;
+        background: radial-gradient(closest-side, #ffb866 20%, #ffbf74cc 25%, #ffc88680 34%, #ffd6a23d 52%, #ffe4c414 76%, transparent);
+        transform: translateY(var(--below));
+    }
+    .year {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        height: 22px;
+        fill: none;
+        stroke: rgb(var(--gray));
+        stroke-width: 11;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+        transform: translateX(-50%);
+        transition: opacity 1s;
+    }
+    .is-risen .year { opacity: 1; transition: opacity 1.5s ease-in-out 4s; }
+
+    .night-button {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        z-index: 5;
+        padding: 4px 10px;
+        border: 0;
+        background: transparent;
+        color: rgb(var(--gray));
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(-50%);
+        transition: opacity 0.5s, visibility 0.5s, color 0.2s;
+    }
+    .night-button:hover { color: var(--accent); }
+    .night-button svg { margin-right: 2px; vertical-align: -1px; }
+    .is-risen .night-button { opacity: 1; visibility: visible; transition: opacity 1.5s ease-in-out 5.5s, visibility 0s 5.5s, color 0.2s; }
+
+    /* Tints the page through dusk down to the background of the dark theme, which it then uncovers. */
+    .nightfall {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: #211c29;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.6s ease-out;
+    }
+    .nightfall.is-dark {
+        mix-blend-mode: multiply;
+        opacity: 1;
+        transition: none;
+        animation: dusk 3s linear forwards;
+    }
+    @keyframes dusk {
+        from { background: #fff; }
+        35% { background: #ffc3a0; }
+        65% { background: #a5617f; }
+        85% { background: #43315a; }
+        to { background: #211c29; }
+    }
+
+    /* The sun's light, spreading from it over the text and pictures of the page. White is no light at all. */
+    .daylight, .glare {
+        position: absolute;
+        inset: -110vh 0 -280px;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .daylight {
+        z-index: 3;
+        mix-blend-mode: multiply;
+        mask-image: linear-gradient(transparent, #000 12% calc(100% - 280px), #0009 0, transparent); /* Weaker below the horizon, and gone down the footer. */
+    }
+    .light {
+        --sun: calc(100% - 1334px);
+        position: absolute;
+        inset: 0 -60% -900px;
+        background: radial-gradient(ellipse 50% 105vh at 50% var(--sun), #ffe0b8, #ffe6c8 20%, #ffeedb 45%, #fff7ef 72%, #fff);
+        opacity: var(--exposed);
+        /* Centered on the sun. Once all of it is out, only its height still spreads the light further. */
+        translate: 0 var(--below);
+        scale: calc(0.1 + 0.5 * var(--exposed) + 0.4 * var(--up));
+        transform-origin: 50% var(--sun);
+        will-change: scale, translate, opacity;
+    }
+    /* Away from a dazzling sun everything looks darker. That contrast is what makes white look bright. */
+    .squint {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle clamp(420px, 70vw, 1100px) at 50% calc(100% - 434px + var(--below)), #fff 10%, #fbe5d3 40%, #e8c5b0 75%, #d3ab9c);
+        opacity: var(--dazzle);
+    }
+
+    /* Glare in the eye, not in the sky: over everything, and not cut off by the horizon. */
+    .glare {
+        z-index: 4;
+        mask-image: linear-gradient(#000 calc(100% - 260px), transparent);
+    }
+    .bloom {
+        position: absolute;
+        bottom: 434px;
+        left: 50%;
+        width: min(1100px, 190vw);
+        aspect-ratio: 1;
+        margin-bottom: calc(min(1100px, 190vw) / -2);
+        background: radial-gradient(closest-side, #fff 14%, #fffe 22%, #fffb 34%, #fff6 52%, #fff2 74%, transparent);
+        opacity: var(--dazzle);
+        translate: -50% var(--below);
+        scale: calc(0.35 + 0.65 * var(--dazzle));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .new-year-sunrise, .year, .night-button { transition: none !important; }
+    }
+    @media print, (forced-colors: active) {
+        :global([data-theme="light"]) .new-year-sunrise { display: none; }
+        .nightfall { display: none; }
+    }
+</style>

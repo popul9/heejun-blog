@@ -46,6 +46,8 @@ export function useTranslations(lang: Locale) {
             'newYear.willow': { ko: '금빛 버들 폭죽', en: 'Golden willow fireworks', zh: '金柳烟花', th: 'ดอกไม้ไฟต้นหลิวสีทอง', vi: 'Pháo hoa liễu vàng' },
             'newYear.rhythm': { ko: '리듬 폭죽', en: 'Rhythm fireworks', zh: '节奏烟花', th: 'ดอกไม้ไฟตามจังหวะ', vi: 'Pháo hoa theo nhịp' },
             'newYear.candy': { ko: '사탕 폭죽', en: 'Candy fireworks', zh: '糖果烟花', th: 'ดอกไม้ไฟสีลูกกวาด', vi: 'Pháo hoa kẹo ngọt' },
+            'newYear.sunrise': { ko: '새해 첫 해돋이', en: 'First sunrise of the year', zh: '新年第一次日出', th: 'พระอาทิตย์ขึ้นวันปีใหม่', vi: 'Bình minh đầu năm mới' },
+            'newYear.night': { ko: '밤이 되면', en: 'After dark', zh: '入夜之后', th: 'เมื่อค่ำลง', vi: 'Khi đêm xuống' },
             'site.title': {
                 ko: "희준의 넷",
                 en: "Heejun's Net",
