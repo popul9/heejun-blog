@@ -70,19 +70,28 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
     const IGNITE_FRAMES = 36;
     const LIFTOFF_FRAMES = 62; // The rocket itself: a slow, heavy start.
     const RISE_FRAMES = 48; // The lights that follow it.
-    const RELOAD_FRAMES = 390; // Just past the longest show.
+    const RELOAD_FRAMES = 440; // Just past the longest show.
     const FADE_FRAMES = 45;
     const FUSE_MS = 2300; // Same as --fuse-time below.
 
     const GOLD = '#ffd98a';
+    const EMBER = '#ff9a4d';
     const PURPLE = '#cca4ff';
     const PINK = '#f39bcc';
     const BLUE = '#8fd0ff';
     const GREEN = '#a5e0b0';
 
-    // Pen strokes for "2027", each digit in a 32 x 52 box.
-    const TWO = 'M0 13C0-4 29-4 29 13C29 27 4 36 0 52H31';
-    const DIGITS = [TWO, 'M16 0C-5 0-5 52 16 52C37 52 37 0 16 0', TWO, 'M0 0H31L11 52'];
+    // Pen strokes for 2{/}27, as in NewYearSunrise: 100 high, each `left` from the start of the year.
+    const TWO = 'M4.5,27 C4.5,10 15.7,0 33.6,0 C51.5,0 62.7,10 62.7,26 C62.7,38 56,46 47,55 L4.5,100 L65,100';
+    const YEAR = [
+        { left: 0, stroke: TWO },
+        { left: 114, stroke: 'M31.4,0 C22.4,0 17.9,8 17.9,18 L17.9,36 C17.9,45 13.4,50 3.4,50 C13.4,50 17.9,55 17.9,64 L17.9,82 C17.9,92 22.4,100 31.4,100' },
+        { left: 114, stroke: 'M67,3 L48.5,97' },
+        { left: 114, stroke: 'M84.1,0 C93.1,0 97.6,8 97.6,18 L97.6,36 C97.6,45 102.1,50 112.1,50 C102.1,50 97.6,55 97.6,64 L97.6,82 C97.6,92 93.1,100 84.1,100' },
+        { left: 277, stroke: TWO },
+        { left: 384, stroke: 'M2.2,0 L65,0 L26.9,100' },
+    ];
+    const YEAR_WIDTH = 451;
 
     // The {/} of the site logo (public/favicon-default-breaker-v2.svg), in its 64 x 64 box.
     const LOGO_BRACE = 'M24 13h-3c-6 0-9 4-9 10v3c0 3-1 4-4 5v5c3 1 4 2 4 5v1c0 6 3 9 9 9v-6c-3 0-3-2-3-5v-1c0-3-1-5-4-6 3-1 4-3 4-6v-4c0-3 1-4 4-4h2Z';
@@ -106,6 +115,7 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
         canvas.height = height * pixelRatio;
         canvas.hidden = false;
         ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
         let scrollTop = 0;
         // Moves what is already drawn along with the page. Whole canvas pixels, so the trails stay sharp.
@@ -129,7 +139,7 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
 
         let sparks: Spark[] = [];
         let queue: { frame: number; run: () => void }[] = [];
-        let pen: { points: { x: number; y: number; startsDigit: boolean }[]; drawn: number; alpha: number } | null = null;
+        let pen: { points: { x: number; y: number; startsStroke: boolean; fallsAt: number; fallen: boolean }[]; start: number } | null = null;
         let frame = 0;
         let fade = 1;
         let willows = 0; // Willows in the air. They need longer trails.
@@ -205,7 +215,7 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
                         const along = Math.random();
                         spark(from.x + (nozzle.x - from.x) * along, from.y + (nozzle.y - from.y) * along,
                             (Math.random() - 0.5) * 0.9, 0.6 + Math.random() * 1.8,
-                            { color: i % 3 ? GOLD : '#ff9a4d', life: 14 + Math.random() * 24, size: 1.7, drag: 0.95 });
+                            { color: i % 3 ? GOLD : EMBER, life: 14 + Math.random() * 24, size: 1.7, drag: 0.95 });
                     }
                     tail = nozzle;
                     if (step < LIFTOFF_FRAMES) return;
@@ -233,23 +243,25 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
         };
 
         const writeYear = (x: number, y: number) => {
-            const penScale = Math.min(2.6, (width - 60) / 172);
-            const points = DIGITS.flatMap((stroke, digit) => {
+            const penScale = Math.min(1.2, (width - 48) / YEAR_WIDTH);
+            const points = YEAR.flatMap(({ left, stroke }) => {
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', stroke);
-                return Array.from({ length: Math.floor(path.getTotalLength() / 3) + 1 }, (_, i) => {
-                    const point = path.getPointAtLength(i * 3);
+                return Array.from({ length: Math.floor(path.getTotalLength() / 4) + 1 }, (_, i) => {
+                    const point = path.getPointAtLength(i * 4);
                     return {
-                        x: x + (point.x + digit * 44 - 82) * penScale,
-                        y: y + (point.y - 26) * penScale,
-                        startsDigit: i === 0,
+                        x: x + (point.x + left - YEAR_WIDTH / 2) * penScale,
+                        y: y + (point.y - 50) * penScale,
+                        startsStroke: i === 0,
+                        fallsAt: 85 + Math.random() * 60, // Frames after the last stroke.
+                        fallen: false,
                     };
                 });
             });
-            pen = { points, drawn: 0, alpha: 1 };
+            pen = { points, start: frame };
         };
 
-        const logo = (x: number, y: number) => {
+        const logo = (size: number, tilt: number, gap: number, life: number) => (x: number, y: number) => {
             // The right brace is the left one, turned around the middle of the box.
             const parts = [
                 { path: LOGO_BRACE, flip: 1, color: PURPLE },
@@ -259,12 +271,15 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
             const sampleCtx = document.createElement('canvas').getContext('2d')!;
             for (const { path, flip, color } of parts) {
                 const shape = new Path2D(path);
-                for (let row = -32; row < 32; row += 1.4) {
-                    for (let col = -32; col < 32; col += 1.4) {
+                for (let row = -32; row < 32; row += gap) {
+                    for (let col = -32; col < 32; col += gap) {
                         if (!sampleCtx.isPointInPath(shape, 32 + col * flip, 32 + row * flip)) continue;
                         spark(x, y, 0, 0, {
-                            target: { x: x + col * 4.2 * scale, y: y + row * 4.2 * scale },
-                            color, life: 150 + Math.random() * 50, size: 2.2,
+                            target: {
+                                x: x + (col * Math.cos(tilt) - row * Math.sin(tilt)) * size * scale,
+                                y: y + (col * Math.sin(tilt) + row * Math.cos(tilt)) * size * scale,
+                            },
+                            color, life: life * (1 + Math.random() * 0.33), size: 2.2,
                         });
                     }
                 }
@@ -281,10 +296,23 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
             ball(x, y, 35, 2, { color: center, life: 60, size: 2 });
         };
 
-        // The year stays above the logo, so both can be read when they play together.
         const shows: Record<string, (planted: SVGSVGElement) => void> = {
             year: planted => liftOff(planted, centerX, height * 0.2, writeYear),
-            logo: planted => liftOff(planted, centerX, height * 0.5, logo),
+            // A big one, then small ones popping up all over the sky, different every time.
+            logo: planted => {
+                const tilt = () => (Math.random() - 0.5) * 0.9;
+                liftOff(planted, centerX + (Math.random() - 0.5) * side, height * (0.42 + Math.random() * 0.12), logo(3.8, tilt() / 3, 1.4, 150));
+                const startX = Math.random();
+                const startY = Math.random();
+                for (let i = 0; i < 8; i++) {
+                    const size = 1.2 + Math.random();
+                    const margin = 32 * size * scale;
+                    // These steps never land near a recent spot, so the bursts look random but do not pile up.
+                    const x = margin + (startX + i * 0.755) % 1 * (width - margin * 2);
+                    const y = height * (0.14 + (startY + i * 0.57) % 1 * 0.66);
+                    follow(planted, 16 + i * 17 + Math.random() * 12, x, y, logo(size, tilt(), 2.2, 95));
+                }
+            },
             willow: planted => {
                 willows++;
                 after(RELOAD_FRAMES, () => willows--);
@@ -314,33 +342,57 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
             },
         };
 
-        const drawPen = () => {
+        // The year burns: white-hot where it was just written, then glowing and shedding sparks, until it crumbles and falls.
+        // Each frame adds as much light as `erased` takes away. More than that would pile up to plain white.
+        const drawPen = (erased: number) => {
             if (!pen) return;
-            pen.drawn = Math.min(pen.points.length, pen.drawn + 1.25);
-            const points = pen.points.slice(0, Math.floor(pen.drawn));
-            const writing = points.length < pen.points.length;
-            if (!writing) pen.alpha -= 0.009;
-            if (pen.alpha <= 0) {
-                pen = null;
-                return;
+            const { points, start } = pen;
+            const written = Math.min(points.length, (frame - start) * 2);
+            const burning = frame - start - points.length / 2;
+            ctx.lineCap = 'butt'; // Round ends would overlap between the pieces and look like beads.
+            for (let i = 0; i < written; i++) {
+                const point = points[i];
+                if (point.fallen) continue;
+                if (burning > point.fallsAt) {
+                    point.fallen = true;
+                    for (let n = 0; n < 2; n++) {
+                        spark(point.x, point.y, (Math.random() - 0.5) * 1.2, Math.random() * 0.8, {
+                            color: n ? GOLD : EMBER, life: 40 + Math.random() * 30, size: 2, gravity: 0.05,
+                        });
+                    }
+                    continue;
+                }
+                if (Math.random() < 0.02) {
+                    spark(point.x, point.y, (Math.random() - 0.5) * 2.6, -Math.random() * 1.8, {
+                        color: i % 2 ? GOLD : EMBER, life: 18 + Math.random() * 26, size: 1.3, gravity: 0.06,
+                    });
+                }
+                if (point.startsStroke || points[i - 1].fallen) continue;
+                const heat = Math.max(0, 1 - (frame - start - i / 2) / 45);
+                const flicker = 0.75 + 0.25 * Math.sin(i * 0.35 + frame * 0.21) * Math.sin(i * 0.13 - frame * 0.09);
+                ctx.beginPath();
+                ctx.moveTo(points[i - 1].x, points[i - 1].y);
+                ctx.lineTo(point.x, point.y);
+                // The glow around it, then the fire itself.
+                ctx.globalAlpha = erased * flicker * 0.35;
+                ctx.strokeStyle = EMBER;
+                ctx.lineWidth = 11 * flicker;
+                ctx.stroke();
+                ctx.globalAlpha = Math.min(1, erased * (0.5 + flicker * (0.6 + Math.random()) + heat * 1.5));
+                ctx.strokeStyle = GOLD;
+                ctx.lineWidth = 1.2 + flicker * 2.6 + heat * 1.5;
+                ctx.stroke();
             }
-            ctx.globalAlpha = pen.alpha;
-            ctx.strokeStyle = GOLD;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            for (const point of points) {
-                if (point.startsDigit) ctx.moveTo(point.x, point.y);
-                else ctx.lineTo(point.x, point.y);
-            }
-            ctx.stroke();
+            ctx.lineCap = 'round';
+            if (points.every(point => point.fallen)) pen = null;
+            if (written === points.length) return;
 
-            const tip = points.at(-1);
-            if (!writing || !tip) return;
-            for (let i = 0; i < 9; i++) {
+            const tip = points[Math.max(0, written - 1)];
+            for (let i = 0; i < 12; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = (1 + Math.random() * 3.6) * scale;
+                const speed = (1 + Math.random() * 4.2) * scale;
                 spark(tip.x, tip.y, Math.cos(angle) * speed, Math.sin(angle) * speed, {
-                    color: i % 3 ? GOLD : PINK, life: 8 + Math.random() * 16, size: 1.2, drag: 0.92, gravity: 0.05,
+                    color: i % 3 ? GOLD : PINK, life: 8 + Math.random() * 18, size: 1.3, drag: 0.92, gravity: 0.05,
                 });
             }
         };
@@ -378,10 +430,11 @@ const fuseWave = `M0 3q5-3 10 0${'t10 0'.repeat(29)}`;
 
             // Erase a little of the last frame instead of all of it; what remains becomes the trails.
             ctx.globalCompositeOperation = 'destination-out';
-            ctx.globalAlpha = willows ? 0.05 : 0.14;
+            const erased = willows ? 0.05 : 0.14;
+            ctx.globalAlpha = erased;
             ctx.fillRect(0, scrollTop, width, height);
             ctx.globalCompositeOperation = 'lighter';
-            drawPen();
+            drawPen(erased);
             drawSparks();
 
             fade = queue.length || sparks.length || pen ? 1 : fade - 1 / FADE_FRAMES;
