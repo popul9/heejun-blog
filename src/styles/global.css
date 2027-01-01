@@ -5,7 +5,7 @@
  */
 
 :root {
-	color-scheme: light;
+	color-scheme: only light; /* Keeps Safari's Adaptive Dark Mode from darkening the light theme. */
 	--accent: #7141ad;
 	--accent-dark: #51267e;
 	--on-accent: #fff;
